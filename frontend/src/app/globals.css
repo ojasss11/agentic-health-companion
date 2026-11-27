@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f4f7f6;
+  --foreground: #14202b;
+  --surface: #ffffff;
+  --muted: #5c6b73;
+  --ink-soft: #314048;
+  --line: #d5dee0;
+  --line-soft: #e4eeec;
+  --brand: #0f6e56;
+  --brand-strong: #0f6e56;
+  --brand-soft: #e7f5f1;
+  --brand-hover: #d7ebe4;
+  --brand-line: #b7ddd2;
+  --danger: #7a1020;
+  --danger-soft: #fdecec;
+  --danger-line: #e7b4bc;
+  --warn: #7a4e00;
+  --warn-soft: #fff6e8;
+  --warn-line: #e6d0a3;
+  --bar-up: #9b2335;
+  --bar-down: #0f6e56;
+  --chart-grid: #e4eeec;
+  --chart-tick: #5c6b73;
+  --chart-label: #14202b;
+  --chart-cursor: #f4f7f6;
+  --chart-error: #3d4c57;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0e1613;
+  --foreground: #e7eeeb;
+  --surface: #17211e;
+  --muted: #9aaba6;
+  --ink-soft: #c5d4d0;
+  --line: #2c3c37;
+  --line-soft: #24332e;
+  --brand: #8ee0c4;
+  --brand-strong: #14956f;
+  --brand-soft: #14352c;
+  --brand-hover: #1c463a;
+  --brand-line: #1f5c4a;
+  --danger: #f4c7ce;
+  --danger-soft: #3a181e;
+  --danger-line: #6d303a;
+  --warn: #f3d7a4;
+  --warn-soft: #3a2c14;
+  --warn-line: #6e5526;
+  --bar-up: #e26a7a;
+  --bar-down: #3cbf9a;
+  --chart-grid: #2c3c37;
+  --chart-tick: #9aaba6;
+  --chart-label: #e7eeeb;
+  --chart-cursor: #24332e;
+  --chart-error: #c5d4d0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-hover: var(--brand-hover);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
+  --color-bar-up: var(--bar-up);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --animate-fade-rise: fade-rise 320ms ease both;
+}
+
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-rise,
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  header,
+  main,
+  aside,
+  section,
+  article,
+  input,
+  textarea,
+  select,
+  button,
+  table,
+  a {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+}

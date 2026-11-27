@@ -1,0 +1,62 @@
+# Python bytecode and C extensions
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Serialized models and preprocessors
+*.pt
+*.pth
+*.joblib
+*.pkl
+
+# Artifact directory contents; keep the placeholder committed
+ml/artifacts/*
+!ml/artifacts/.gitkeep
+
+# Streamlit secrets (theme config stays tracked)
+.streamlit/secrets.toml
+
+# Test, type, and lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+.idea/

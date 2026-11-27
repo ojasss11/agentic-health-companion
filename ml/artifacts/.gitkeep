@@ -1,0 +1,2 @@
+# Train-time weights (*.pt) and preprocessors (*.joblib) are written here.
+# Those artifacts are gitignored; this file keeps the directory in version control.
