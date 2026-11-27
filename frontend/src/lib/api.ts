@@ -1,7 +1,7 @@
 /** Typed calls to the FastAPI routes.
 
 Paths are relative, so the browser hits this Next.js app and
-`next.config.ts` forwards `/api/**` to `http://127.0.0.1:8000`.
+`next.config.ts` forwards `/api/**` to `API_URL` or `http://127.0.0.1:8000`.
 */
 
 import type {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 interface SpeechAlternative {
   transcript: string;
@@ -55,7 +55,11 @@ export function VoiceInput({
   onChange: (next: string) => void;
   disabled?: boolean;
 }) {
-  const [supported, setSupported] = useState<boolean | null>(null);
+  const supported = useSyncExternalStore(
+    subscribeSpeechSupport,
+    speechSupportSnapshot,
+    speechSupportServer,
+  );
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
@@ -71,7 +75,6 @@ export function VoiceInput({
   }, [onChange]);
 
   useEffect(() => {
-    setSupported(recognitionConstructor() !== null);
     return () => {
       recognitionRef.current?.abort();
       recognitionRef.current = null;
@@ -91,7 +94,6 @@ export function VoiceInput({
     }
     const Recognition = recognitionConstructor();
     if (!Recognition) {
-      setSupported(false);
       return;
     }
     const recognition = new Recognition();
@@ -126,7 +128,7 @@ export function VoiceInput({
     }
   }
 
-  const unavailable = supported === false;
+  const unavailable = supported === "missing";
 
   return (
     <div className="flex flex-col items-end gap-1">
@@ -157,6 +159,18 @@ export function VoiceInput({
       ) : null}
     </div>
   );
+}
+
+function subscribeSpeechSupport(): () => void {
+  return () => {};
+}
+
+function speechSupportSnapshot(): "ready" | "missing" {
+  return recognitionConstructor() ? "ready" : "missing";
+}
+
+function speechSupportServer(): "unknown" {
+  return "unknown";
 }
 
 function recognitionConstructor(): SpeechRecognitionConstructor | null {

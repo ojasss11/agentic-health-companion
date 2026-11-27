@@ -1,0 +1,49 @@
+# Version control and editor metadata
+.git
+.github
+.cursor
+**/.DS_Store
+**/Thumbs.db
+
+# Python environments and caches
+.venv
+venv
+**/.venv
+**/venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage
+**/htmlcov
+
+# Local databases and model binaries. Named volumes hold these at runtime.
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite
+**/*.sqlite3
+**/*.pt
+**/*.pth
+**/*.joblib
+**/*.pkl
+.streamlit/secrets.toml
+
+# Node build output. The frontend image installs and builds its own copy.
+**/node_modules
+**/.next
+**/out
+**/coverage
+**/*.tsbuildinfo
+
+# Secrets. .env.example is documentation and is not required in the image.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

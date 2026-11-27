@@ -25,6 +25,9 @@ health-companion/
 ├── app.py                      Streamlit assessment and history UI
 ├── package.json                npm run api, frontend, dev, test, train
 ├── requirements.txt            Python 3.12+ pins, including FastAPI and Uvicorn
+├── docker-compose.yml          API, Next.js, and Streamlit
+├── render.yaml                 Render Blueprint for the API and Next.js app
+├── .github/workflows/ci.yml    Tests on push and pull request to main
 ├── .streamlit/config.toml
 ├── agent/
 │   └── engine.py               Triage, clarifying question, tests, disclaimer
@@ -150,6 +153,46 @@ Fits the synthetic corpus and writes `ml/artifacts/`. Re-running keeps the saved
 | GET | `/api/hospitals` | Nearby places, or three emergency contacts if lookup fails |
 | POST | `/api/federated-round` | In-memory FedAvg metrics; checkpoint is not replaced |
 | POST | `/api/retrain` | `incremental_update` on stored feedback-confirmed visits |
+
+## Docker & Cloud Deployment
+
+### Docker Compose
+
+From the repository root, with Docker running:
+
+```bash
+docker compose up --build
+```
+
+| Service | URL |
+| --- | --- |
+| FastAPI | http://127.0.0.1:8000 |
+| Next.js | http://127.0.0.1:3000 |
+| Streamlit | http://127.0.0.1:8501 |
+
+The frontend image is built with `API_URL=http://backend:8000`. Named volumes `storage` and `ml-artifacts` keep the SQLite file and model weights. The API container is healthy when `GET /api/fairness` succeeds. `.env.example` records the local default `API_URL=http://127.0.0.1:8000`. `npm run api`, `npm run frontend`, and `npm run dev` start those same three processes on this machine.
+
+### GitHub Actions
+
+Pushes and pull requests to `main` run `.github/workflows/ci.yml`.
+
+| Job | Runtime | Command |
+| --- | --- | --- |
+| `python-tests` | Python 3.12 | `python -m pip install -r requirements.txt`, then `python -m unittest discover -s tests -v` |
+| `frontend-check` | Node 22 | `cd frontend && npm ci && npm run lint && npm run build` |
+
+### Render
+
+`render.yaml` defines two web services in Oregon. After the repository is on GitHub, sync the Blueprint in the Render Dashboard. `autoDeployTrigger: checksPass` starts a deploy after the GitHub Actions checks succeed.
+
+| Service | Runtime | Start command |
+| --- | --- | --- |
+| `agentic-health-api` | Python 3.12.16 | `uvicorn backend.main:app --host 0.0.0.0 --port $PORT` |
+| `agentic-health-web` | Node 22.23.5, root `frontend/` | `npm start` |
+
+The API installs `requirements.txt` and uses `GET /api/fairness` as its health check. Its compute plan is `1c-2g` so PyTorch has more than the free plan's 512 MB. Move to a larger plan if the first training run runs out of memory. The web build runs `npm ci`, sets `API_URL` to `http://` plus the API's private host and port, then runs `npm run build`. Next.js stores that rewrite in the build output, so a later hostname change needs another web deploy. The web service uses the free plan, which sleeps after a period without requests.
+
+Render's filesystem is ephemeral. The SQLite database and `ml/artifacts/` are created again after each API restart or deploy, and the first scored visit trains the CPU model.
 
 ## Streamlit Community Cloud
 

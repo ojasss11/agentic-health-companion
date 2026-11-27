@@ -21,15 +21,19 @@ export function NearbyHospitals() {
 
   useEffect(() => {
     let cancelled = false;
-    setPending(true);
-    setError(null);
-    setPlaces(null);
 
     if (!("geolocation" in navigator)) {
-      setPending(false);
-      setPlaces(EMERGENCY_CONTACTS);
-      setError("Location is not available in this browser. Emergency contacts are listed below.");
-      return;
+      queueMicrotask(() => {
+        if (cancelled) {
+          return;
+        }
+        setPending(false);
+        setPlaces(EMERGENCY_CONTACTS);
+        setError("Location is not available in this browser. Emergency contacts are listed below.");
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
     navigator.geolocation.getCurrentPosition(
@@ -84,7 +88,12 @@ export function NearbyHospitals() {
           </p>
           <button
             type="button"
-            onClick={() => setAttempt((current) => current + 1)}
+            onClick={() => {
+              setPending(true);
+              setError(null);
+              setPlaces(null);
+              setAttempt((current) => current + 1);
+            }}
             className="rounded-lg border border-line px-3 py-1.5 text-sm font-medium text-foreground"
           >
             Try again

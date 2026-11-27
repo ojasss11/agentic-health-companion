@@ -1,0 +1,53 @@
+# Blueprint for the FastAPI service and the Next.js app.
+# Both services stay in Oregon so the web build can reach the API on the private network.
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: agentic-health-api
+    runtime: python
+    region: oregon
+    plan: 1c-2g
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/fairness
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - agent/**
+        - backend/**
+        - core/**
+        - ml/**
+        - storage/**
+        - requirements.txt
+        - render.yaml
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.16"
+
+  - type: web
+    name: agentic-health-web
+    runtime: node
+    region: oregon
+    plan: free
+    rootDir: frontend
+    # Next.js reads API_URL while `next build` runs. Blueprint files cannot
+    # concatenate host and port, so the shell builds the URL here.
+    buildCommand: npm ci && API_URL="http://${API_HOST}:${API_PORT}" npm run build
+    startCommand: npm start
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "22.23.5"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: API_HOST
+        fromService:
+          name: agentic-health-api
+          type: web
+          property: host
+      - key: API_PORT
+        fromService:
+          name: agentic-health-api
+          type: web
+          property: port

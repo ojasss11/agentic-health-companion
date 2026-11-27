@@ -1,0 +1,74 @@
+name: health-companion
+
+services:
+  backend:
+    image: health-companion-backend
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - storage:/app/storage
+      - ml-artifacts:/app/ml/artifacts
+    init: true
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        # Next.js stores the rewrite target in the build, so this is a build arg.
+        API_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: http://backend:8000
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
+  streamlit:
+    image: health-companion-backend
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command:
+      - streamlit
+      - run
+      - app.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+    ports:
+      - "8501:8501"
+    volumes:
+      - storage:/app/storage
+      - ml-artifacts:/app/ml/artifacts
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=8)",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    depends_on:
+      backend:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
+volumes:
+  storage:
+  ml-artifacts:

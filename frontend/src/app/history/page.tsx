@@ -57,9 +57,6 @@ export default function HistoryPage() {
   useEffect(() => {
     let cancelled = false;
     const id = userId.trim();
-    setPending(true);
-    setHistoryError(null);
-    setFairnessError(null);
 
     const historyPromise = id
       ? getHistory(id)
@@ -95,6 +92,9 @@ export default function HistoryPage() {
   function loadVisits(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = draft.trim();
+    setPending(true);
+    setHistoryError(null);
+    setFairnessError(null);
     if (next === userId) {
       setReloadKey((current) => current + 1);
       return;

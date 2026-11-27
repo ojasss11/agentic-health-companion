@@ -1,0 +1,38 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+# PyTorch and scikit-learn need the OpenMP runtime on Debian slim.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY agent ./agent
+COPY backend ./backend
+COPY core ./core
+COPY ml ./ml
+COPY storage ./storage
+COPY app.py ./app.py
+COPY .streamlit ./.streamlit
+COPY docker/backend-entrypoint.py /usr/local/bin/backend-entrypoint.py
+
+# Seed is outside the volume mount so package updates still reach /app/storage.
+RUN mkdir -p /opt/storage-seed /app/ml/artifacts \
+    && cp -a /app/storage/. /opt/storage-seed/ \
+    && rm -f /opt/storage-seed/*.db /opt/storage-seed/*.db-wal /opt/storage-seed/*.db-shm
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=10s --start-period=60s --retries=5 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/fairness', timeout=8)"]
+
+ENTRYPOINT ["python", "/usr/local/bin/backend-entrypoint.py"]
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
